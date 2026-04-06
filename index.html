@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FURFRAME 장부</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Noto Sans KR", sans-serif;
+      background: linear-gradient(180deg, #121212, #1a1a1a, #202020);
+      color: #fff;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+    }
+
+    .title-box {
+      padding: 20px 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .sub {
+      margin-top: 8px;
+      color: #d4d4d4;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .summary-box {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 18px;
+      padding: 14px;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .summary-label {
+      font-size: 12px;
+      color: #d7d7d7;
+      margin-bottom: 6px;
+    }
+
+    .summary-value {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      word-break: break-word;
+    }
+
+    .income {
+      color: #8dffb5;
+    }
+
+    .expense {
+      color: #ff9d9d;
+    }
+
+    .profit {
+      color: #ffffff;
+    }
+
+    .budget {
+      color: #ffe08d;
+    }
+
+    .budget-bar-wrap {
+      margin-top: 12px;
+    }
+
+    .budget-bar-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: #d6d6d6;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .budget-bar {
+      width: 100%;
+      height: 12px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .budget-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffe08d, #ff9d9d);
+      transition: width 0.25s ease;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      color: #e8e8e8;
+      margin-bottom: 7px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.07);
+      color: #fff;
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #bdbdbd;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    button, .file-label {
+      border: none;
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #ffffff, #dedede);
+      color: #111;
+    }
+
+    .dark {
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .danger {
+      background: #ff6363;
+      color: #fff;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .file-label input {
+      display: none;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .entry {
+      background: rgba(255,255,255,0.045);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .entry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .entry-title {
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-income {
+      background: rgba(100,255,160,0.14);
+      color: #9bffc0;
+    }
+
+    .badge-expense {
+      background: rgba(255,110,110,0.14);
+      color: #ffabab;
+    }
+
+    .entry-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 13px;
+      color: #dddddd;
+      margin-bottom: 10px;
+    }
+
+    .entry-info div {
+      background: rgba(255,255,255,0.04);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .entry-memo {
+      font-size: 13px;
+      color: #d8d8d8;
+      line-height: 1.5;
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+
+    .entry-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 24px 14px;
+      color: #d4d4d4;
+      background: rgba(255,255,255,0.035);
+      border: 1px dashed rgba(255,255,255,0.09);
+      border-radius: 16px;
+      font-size: 14px;
+    }
+
+    .small-note {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #c8c8c8;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 420px) {
+      .summary-grid,
+      .entry-info,
+      .btn-row,
+      .entry-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-box {
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card title-box">
+      <h1>FURFRAME 장부</h1>
+      <div class="sub">잡지 제작비, 판매금, 모델비, 인쇄비 등을 모바일에서 편하게 관리하는 장부</div>
+    </div>
+
+    <div class="card">
+      <h2>요약</h2>
+      <div class="summary-grid">
+        <div class="summary-box">
+          <div class="summary-label">총 수입</div>
+          <div class="summary-value income" id="totalIncome">₩0</div>
+        </div>
+
+        <div class="summary-box">
+          <div class="summary-label">총 지출</div>
+          <div class="summary-value expense" id="totalExpense">₩0</div>
+        </div>
+
+        <div class="summary-box">
+          <div class="summary-label">순이익</div>
+          <div class="summary-value profit" id="netProfit">₩0</div>
+        </div>
+
+        <div class="summary-box">
+          <div>
+            <div class="summary-label">남은 예산</div>
+            <div class="summary-value budget" id="budgetAmount">₩0</div>
+          </div>
+
+          <div class="budget-bar-wrap">
+            <div class="budget-bar-top">
+              <span id="budgetUsedText">사용 0%</span>
+              <span id="budgetRemainText">가용 예산 ₩0</span>
+            </div>
+            <div class="budget-bar">
+              <div class="budget-fill" id="budgetFill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>예산 설정</h2>
+      <div class="form-group">
+        <label for="budgetInput">기본 예산 금액</label>
+        <input type="number" id="budgetInput" placeholder="예: 1000000" />
+      </div>
+      <div class="btn-row">
+        <button class="primary" id="saveBudgetBtn">예산 저장</button>
+        <button class="dark" id="resetBudgetBtn">예산 초기화</button>
+      </div>
+      <div class="small-note">남은 예산 = 기본 예산 + 수입 - 지출</div>
+    </div>
+
+    <div class="card">
+      <h2 id="formTitle">항목 추가</h2>
+
+      <div class="form-group">
+        <label for="date">날짜</label>
+        <input type="date" id="date" />
+      </div>
+
+      <div class="form-group">
+        <label for="type">구분</label>
+        <select id="type">
+          <option value="income">수입</option>
+          <option value="expense">지출</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="item">항목명</label>
+        <input type="text" id="item" placeholder="예: 잡지 판매, 인쇄비, 모델비" />
+      </div>
+
+      <div class="form-group">
+        <label for="category">분류</label>
+        <select id="category">
+          <option value="판매">판매</option>
+          <option value="후원">후원</option>
+          <option value="촬영">촬영</option>
+          <option value="인쇄">인쇄</option>
+          <option value="모델">모델</option>
+          <option value="디자인">디자인</option>
+          <option value="굿즈">굿즈</option>
+          <option value="기타">기타</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="amount">금액</label>
+        <input type="number" id="amount" placeholder="예: 50000" />
+      </div>
+
+      <div class="form-group">
+        <label for="memo">메모</label>
+        <textarea id="memo" placeholder="상세 내용 입력"></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="primary" id="saveBtn">저장하기</button>
+        <button class="dark" id="resetBtn" type="button">초기화</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>장부 내역</h2>
+
+      <div class="toolbar">
+        <input type="text" id="searchInput" placeholder="항목명, 분류, 메모 검색" />
+        <input type="month" id="monthFilter" />
+        <button class="dark" id="exportBtn">CSV 내보내기</button>
+        <label class="file-label dark">
+          CSV 불러오기
+          <input type="file" id="importFile" accept=".csv" />
+        </label>
+      </div>
+
+      <div class="list" id="ledgerList"></div>
+      <div class="empty" id="emptyState" style="display:none;">아직 입력된 항목이 없어.</div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "furframe_ledger_mobile_final";
+    const BUDGET_KEY = "furframe_budget_final";
+
+    const dateEl = document.getElementById("date");
+    const typeEl = document.getElementById("type");
+    const itemEl = document.getElementById("item");
+    const categoryEl = document.getElementById("category");
+    const amountEl = document.getElementById("amount");
+    const memoEl = document.getElementById("memo");
+
+    const formTitle = document.getElementById("formTitle");
+    const saveBtn = document.getElementById("saveBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const totalIncomeEl = document.getElementById("totalIncome");
+    const totalExpenseEl = document.getElementById("totalExpense");
+    const netProfitEl = document.getElementById("netProfit");
+
+    const budgetInput = document.getElementById("budgetInput");
+    const saveBudgetBtn = document.getElementById("saveBudgetBtn");
+    const resetBudgetBtn = document.getElementById("resetBudgetBtn");
+    const budgetAmountEl = document.getElementById("budgetAmount");
+    const budgetUsedTextEl = document.getElementById("budgetUsedText");
+    const budgetRemainTextEl = document.getElementById("budgetRemainText");
+    const budgetFillEl = document.getElementById("budgetFill");
+
+    const searchInput = document.getElementById("searchInput");
+    const monthFilter = document.getElementById("monthFilter");
+    const exportBtn = document.getElementById("exportBtn");
+    const importFile = document.getElementById("importFile");
+
+    const ledgerList = document.getElementById("ledgerList");
+    const emptyState = document.getElementById("emptyState");
+
+    let ledgerData = loadLedgerData();
+    let budgetValue = loadBudget();
+    let editingId = null;
+
+    dateEl.value = new Date().toISOString().slice(0, 10);
+    budgetInput.value = budgetValue || "";
+
+    function loadLedgerData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLedgerData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(ledgerData));
+    }
+
+    function loadBudget() {
+      const raw = localStorage.getItem(BUDGET_KEY);
+      return raw ? Number(raw) : 0;
+    }
+
+    function saveBudget(value) {
+      localStorage.setItem(BUDGET_KEY, String(value));
+    }
+
+    function formatWon(num) {
+      return "₩" + Number(num || 0).toLocaleString("ko-KR");
+    }
+
+    function escapeHtml(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function getFilteredData() {
+      const search = searchInput.value.trim().toLowerCase();
+      const month = monthFilter.value;
+
+      return ledgerData
+        .filter(entry => {
+          const matchesSearch =
+            !search ||
+            entry.item.toLowerCase().includes(search) ||
+            entry.category.toLowerCase().includes(search) ||
+            (entry.memo || "").toLowerCase().includes(search);
+
+          const matchesMonth =
+            !month || entry.date.startsWith(month);
+
+          return matchesSearch && matchesMonth;
+        })
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
+    }
+
+    function updateSummary() {
+      const filtered = getFilteredData();
+
+      const totalIncome = filtered
+        .filter(item => item.type === "income")
+        .reduce((sum, item) => sum + Number(item.amount), 0);
+
+      const totalExpense = filtered
+        .filter(item => item.type === "expense")
+        .reduce((sum, item) => sum + Number(item.amount), 0);
+
+      const netProfit = totalIncome - totalExpense;
+
+      totalIncomeEl.textContent = formatWon(totalIncome);
+      totalExpenseEl.textContent = formatWon(totalExpense);
+      netProfitEl.textContent = formatWon(netProfit);
+
+      const availableBudget = budgetValue + totalIncome;
+      const remainBudget = availableBudget - totalExpense;
+
+      budgetAmountEl.textContent = formatWon(remainBudget);
+
+      if (availableBudget > 0) {
+        let usedPercent = (totalExpense / availableBudget) * 100;
+        if (usedPercent < 0) usedPercent = 0;
+        if (usedPercent > 100) usedPercent = 100;
+
+        budgetFillEl.style.width = usedPercent + "%";
+        budgetUsedTextEl.textContent = "사용 " + usedPercent.toFixed(1) + "%";
+        budgetRemainTextEl.textContent = "가용 예산 " + formatWon(availableBudget);
+      } else {
+        budgetFillEl.style.width = "0%";
+        budgetUsedTextEl.textContent = "사용 0%";
+        budgetRemainTextEl.textContent = "가용 예산 ₩0";
+      }
+    }
+
+    function render() {
+      const filtered = getFilteredData();
+      ledgerList.innerHTML = "";
+
+      if (filtered.length === 0) {
+        emptyState.style.display = "block";
+      } else {
+        emptyState.style.display = "none";
+      }
+
+      filtered.forEach(entry => {
+        const div = document.createElement("div");
+        div.className = "entry";
+
+        div.innerHTML = `
+          <div class="entry-top">
+            <div class="entry-title">${escapeHtml(entry.item)}</div>
+            <span class="badge ${entry.type === "income" ? "badge-income" : "badge-expense"}">
+              ${entry.type === "income" ? "수입" : "지출"}
+            </span>
+          </div>
+
+          <div class="entry-info">
+            <div><strong>날짜</strong><br>${escapeHtml(entry.date)}</div>
+            <div><strong>분류</strong><br>${escapeHtml(entry.category)}</div>
+            <div><strong>금액</strong><br>${formatWon(entry.amount)}</div>
+            <div><strong>구분</strong><br>${entry.type === "income" ? "수입" : "지출"}</div>
+          </div>
+
+          <div class="entry-memo"><strong>메모</strong><br>${escapeHtml(entry.memo || "-")}</div>
+
+          <div class="entry-actions">
+            <button class="dark" onclick="editEntry('${entry.id}')">수정</button>
+            <button class="danger" onclick="deleteEntry('${entry.id}')">삭제</button>
+          </div>
+        `;
+
+        ledgerList.appendChild(div);
+      });
+
+      updateSummary();
+    }
+
+    function resetForm() {
+      editingId = null;
+      formTitle.textContent = "항목 추가";
+      saveBtn.textContent = "저장하기";
+      dateEl.value = new Date().toISOString().slice(0, 10);
+      typeEl.value = "income";
+      itemEl.value = "";
+      categoryEl.value = "판매";
+      amountEl.value = "";
+      memoEl.value = "";
+    }
+
+    function validateForm() {
+      if (!dateEl.value) {
+        alert("날짜를 입력해줘.");
+        return false;
+      }
+      if (!itemEl.value.trim()) {
+        alert("항목명을 입력해줘.");
+        return false;
+      }
+      if (!amountEl.value || Number(amountEl.value) <= 0) {
+        alert("금액을 올바르게 입력해줘.");
+        return false;
+      }
+      return true;
+    }
+
+    saveBtn.addEventListener("click", () => {
+      if (!validateForm()) return;
+
+      const entry = {
+        id: editingId || String(Date.now()),
+        date: dateEl.value,
+        type: typeEl.value,
+        item: itemEl.value.trim(),
+        category: categoryEl.value,
+        amount: Number(amountEl.value),
+        memo: memoEl.value.trim()
+      };
+
+      if (editingId) {
+        ledgerData = ledgerData.map(item => item.id === editingId ? entry : item);
+      } else {
+        ledgerData.push(entry);
+      }
+
+      saveLedgerData();
+      render();
+      resetForm();
+    });
+
+    resetBtn.addEventListener("click", resetForm);
+
+    window.editEntry = function(id) {
+      const entry = ledgerData.find(item => item.id === id);
+      if (!entry) return;
+
+      editingId = id;
+      formTitle.textContent = "항목 수정";
+      saveBtn.textContent = "수정 저장";
+
+      dateEl.value = entry.date;
+      typeEl.value = entry.type;
+      itemEl.value = entry.item;
+      categoryEl.value = entry.category;
+      amountEl.value = entry.amount;
+      memoEl.value = entry.memo || "";
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.deleteEntry = function(id) {
+      const ok = confirm("이 항목을 삭제할까?");
+      if (!ok) return;
+
+      ledgerData = ledgerData.filter(item => item.id !== id);
+      saveLedgerData();
+      render();
+
+      if (editingId === id) {
+        resetForm();
+      }
+    };
+
+    saveBudgetBtn.addEventListener("click", () => {
+      const value = Number(budgetInput.value || 0);
+      if (value < 0) {
+        alert("예산은 0 이상으로 입력해줘.");
+        return;
+      }
+      budgetValue = value;
+      saveBudget(budgetValue);
+      render();
+      alert("예산 저장 완료!");
+    });
+
+    resetBudgetBtn.addEventListener("click", () => {
+      budgetValue = 0;
+      budgetInput.value = "";
+      saveBudget(0);
+      render();
+    });
+
+    searchInput.addEventListener("input", render);
+    monthFilter.addEventListener("input", render);
+
+    function convertToCSV(data) {
+      const headers = ["날짜", "구분", "항목명", "분류", "금액", "메모"];
+      const rows = data.map(item => [
+        item.date,
+        item.type === "income" ? "수입" : "지출",
+        item.item,
+        item.category,
+        item.amount,
+        item.memo || ""
+      ]);
+
+      return "\uFEFF" + [headers, ...rows]
+        .map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+    }
+
+    exportBtn.addEventListener("click", () => {
+      const csv = convertToCSV(ledgerData);
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "furframe_ledger_mobile.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    importFile.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const text = event.target.result;
+        const lines = text.split(/\r?\n/).filter(Boolean);
+
+        if (lines.length < 2) {
+          alert("불러올 데이터가 없어.");
+          return;
+        }
+
+        const parsed = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCSVLine(lines[i]);
+          if (cols.length < 6) continue;
+
+          parsed.push({
+            id: String(Date.now() + i),
+            date: cols[0],
+            type: cols[1] === "수입" ? "income" : "expense",
+            item: cols[2],
+            category: cols[3],
+            amount: Number(cols[4]) || 0,
+            memo: cols[5]
+          });
+        }
+
+        if (parsed.length === 0) {
+          alert("가져올 수 있는 항목이 없어.");
+          return;
+        }
+
+        const ok = confirm("현재 장부에 CSV 데이터를 추가할까?");
+        if (!ok) return;
+
+        ledgerData = [...ledgerData, ...parsed];
+        saveLedgerData();
+        render();
+        alert("CSV 불러오기 완료!");
+      };
+
+      reader.readAsText(file, "utf-8");
+      e.target.value = "";
+    });
+
+    function parseCSVLine(line) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < line.length; i++) {
+        const char = line[i];
+        const next = line[i + 1];
+
+        if (char === '"' && inQuotes && next === '"') {
+          current += '"';
+          i++;
+        } else if (char === '"') {
+          inQuotes = !inQuotes;
+        } else if (char === "," && !inQuotes) {
+          result.push(current);
+          current = "";
+        } else {
+          current += char;
+        }
+      }
+
+      result.push(current);
+      return result;
+    }
+
+    render();
+  </script>
+</body>
+</html>
